@@ -505,45 +505,29 @@ void WalletManager::checkUpdatesAsync(
     const QString &version,
     const QString &proxyAddress)
 {
-    m_scheduler.run([this, software, subdir, buildTag, version, proxyAddress] {
-        const auto updateInfo = Monero::WalletManager::checkUpdates(
-            software.toStdString(),
-            subdir.toStdString(),
-            buildTag.toStdString().c_str(),
-            version.toStdString().c_str());
-        if (!std::get<0>(updateInfo))
-        {
-            return;
-        }
-
-        const QString version = QString::fromStdString(std::get<1>(updateInfo));
-        const QByteArray hashFromDns = QByteArray::fromHex(QString::fromStdString(std::get<2>(updateInfo)).toUtf8());
-        const QString downloadUrl = QString::fromStdString(std::get<4>(updateInfo));
-
-        try
-        {
-            const QString binaryFilename = QUrl(downloadUrl).fileName();
-            QPair<QString, QString> signers;
-            const QString signedHash =
-                Updater().fetchSignedHash(binaryFilename, hashFromDns, proxyAddress, signers).toHex();
-
-            qInfo() << "Update found" << version << downloadUrl << "hash" << signedHash << "signed by" << signers;
-            emit checkUpdatesComplete(version, downloadUrl, signedHash, signers.first, signers.second);
-        }
-        catch (const std::exception &e)
-        {
-            qCritical() << "Failed to fetch and verify signed hash:" << e.what();
-        }
-    });
+    // Galimi: update checks are disabled because Galimi has no upstream
+    // update feed. The inherited Monero checker pointed at Monero's servers
+    // and falsely reported Monero releases as Galimi updates, so this entry
+    // point is a deliberate no-op: it never queries the network and never
+    // emits checkUpdatesComplete.
+    Q_UNUSED(software);
+    Q_UNUSED(subdir);
+    Q_UNUSED(buildTag);
+    Q_UNUSED(version);
+    Q_UNUSED(proxyAddress);
+    qInfo() << "Update checks are disabled in Galimi";
 }
 
 QString WalletManager::checkUpdates(const QString &software, const QString &subdir) const
 {
-  qDebug() << "Checking for updates";
-  const std::tuple<bool, std::string, std::string, std::string, std::string> result = Monero::WalletManager::checkUpdates(software.toStdString(), subdir.toStdString());
-  if (!std::get<0>(result))
-    return QString("");
-  return QString::fromStdString(std::get<1>(result) + "|" + std::get<2>(result) + "|" + std::get<3>(result) + "|" + std::get<4>(result));
+  // Galimi: update checks are disabled because Galimi has no upstream
+  // update feed. The inherited Monero checker pointed at Monero's servers
+  // and falsely reported Monero releases as Galimi updates, so this always
+  // reports "no update" (empty string) without touching the network.
+  Q_UNUSED(software);
+  Q_UNUSED(subdir);
+  qInfo() << "Update checks are disabled in Galimi";
+  return QString("");
 }
 
 bool WalletManager::clearWalletCache(const QString &wallet_path) const
