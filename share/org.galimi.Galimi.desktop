@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Galimi Wallet
+Name=Galimi GUI
 GenericName=Cryptocurrency wallet
-Comment=Galimi Wallet
+Comment=Galimi GUI wallet
 Exec=galimi-wallet-gui
 Type=Application
 Terminal=false
